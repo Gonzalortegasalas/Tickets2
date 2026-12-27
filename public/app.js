@@ -2,6 +2,7 @@ import { exportWeeklyZip } from './exportZip.js';
 import { buildCodificacion, dateForFx, numberOrZero, roundMoney } from './exportHelpers.js';
 import { buildMileageInfo, calculateMileage } from './mileage.js';
 import { parkingPhotoDate } from './parkingMetadata.js';
+import { apiFetch as fetch, onIPhone, pickParkingPhotos, shareExport } from './iphone.js';
 
 const categories = ['Alimentos', 'Supermercado', 'Restaurante', 'Transporte', 'Gasolina', 'Salud', 'Farmacia', 'Tecnologia', 'Electronica', 'Hogar', 'Ferreteria', 'Ropa', 'Otro'];
 const IMAGE_DB_NAME = 'tickets2-images';
@@ -33,7 +34,7 @@ const $ = (id) => document.getElementById(id);
 init();
 
 function init() {
-  $('parking-choose').addEventListener('click', () => $('parking-input').click());
+  $('parking-choose').addEventListener('click', chooseParkingPhotos);
   $('parking-input').addEventListener('change', loadParkingPhotos);
   $('parking-save').addEventListener('click', saveParkingPhotos);
   $('parking-clear').addEventListener('click', () => {
@@ -271,28 +272,51 @@ async function scanReceiptImage(image) {
   return data.ticket;
 }
 
+async function chooseParkingPhotos() {
+  if (!onIPhone()) return $('parking-input').click();
+  if (parkingBusy) return;
+  parkingBusy = true;
+  let message = '';
+  renderParkingQueue('Elige tus capturas en Fotos.');
+  try {
+    const entries = await pickParkingPhotos();
+    if (entries.length) await prepareParkingQueue(entries);
+  } catch (error) {
+    message = error.message || 'No se pudieron abrir las capturas.';
+  } finally {
+    parkingBusy = false;
+    renderParkingQueue(message);
+  }
+}
+
 async function loadParkingPhotos(event) {
   const files = Array.from(event.target.files || []);
   if (parkingBusy || !files.length) return;
   event.target.value = '';
   parkingBusy = true;
-  parkingQueue = [];
-  renderParkingQueue('Leyendo las fechas de las imágenes…');
   try {
-    for (const file of files) {
-      const item = { file, name: file.name, status: 'Pendiente' };
-      try {
-        item.date = await parkingPhotoDate(file);
-      } catch (error) {
-        item.status = error.message || 'No se pudo leer la fecha.';
-      }
-      parkingQueue.push(item);
-    }
-    parkingQueue.sort((a, b) => (b.date?.stamp || '').localeCompare(a.date?.stamp || '') || a.name.localeCompare(b.name));
+    await prepareParkingQueue(files.map(file => ({ file, name: file.name })));
   } finally {
     parkingBusy = false;
     renderParkingQueue('');
   }
+}
+
+async function prepareParkingQueue(entries) {
+  parkingQueue = [];
+  renderParkingQueue('Leyendo las fechas de las imágenes.');
+  for (const entry of entries) {
+    const item = { ...entry, status: entry.error || 'Pendiente' };
+    if (item.file && !item.date) {
+      try {
+        item.date = await parkingPhotoDate(item.file);
+      } catch (error) {
+        item.status = error.message || 'No se pudo leer la fecha.';
+      }
+    }
+    parkingQueue.push(item);
+  }
+  parkingQueue.sort((a, b) => (b.date?.stamp || '').localeCompare(a.date?.stamp || '') || a.name.localeCompare(b.name));
 }
 
 function renderParkingQueue(message) {
@@ -347,7 +371,7 @@ async function saveParkingPhotos() {
     }
   } finally {
     parkingBusy = false;
-    const saved = parkingQueue.filter(item => !item.file).length;
+    const saved = parkingQueue.filter(item => item.status === 'Guardado').length;
     renderParkingQueue(`${saved} de ${parkingQueue.length} guardados.`);
     renderAll();
   }
@@ -1306,6 +1330,7 @@ function toCsv(rows) {
 
 function downloadBlob(content, filename, type) {
   const blob = new Blob([content], { type });
+  if (onIPhone()) return shareExport(blob, filename).catch(error => showAlert(error.message, true));
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = filename;

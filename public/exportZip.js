@@ -10,6 +10,7 @@ import {
   sanitizeFolderName
 } from './exportHelpers.js';
 import { calculateMileage } from './mileage.js';
+import { apiFetch as fetch, exportScript, onIPhone, shareExport } from './iphone.js';
 
 export async function exportWeeklyZip(tickets, getTicketImages) {
   if (!tickets.length) throw new Error('No hay tickets para exportar.');
@@ -56,7 +57,7 @@ export async function exportWeeklyZip(tickets, getTicketImages) {
 
   const blob = await zip.generateAsync({ type: 'blob' });
   const today = new Date().toISOString().slice(0, 10);
-  downloadBlob(blob, `Tickets_GOS_${today}.zip`);
+  await downloadBlob(blob, `Tickets_GOS_${today}.zip`);
   return { warnings };
 }
 
@@ -301,6 +302,7 @@ function appendNote(notes, note) {
 const scriptLoads = new Map();
 
 function loadScript(src, isAvailable) {
+  src = exportScript(src);
   if (isAvailable()) return Promise.resolve();
   if (scriptLoads.has(src)) return scriptLoads.get(src);
 
@@ -341,6 +343,7 @@ function loadScript(src, isAvailable) {
 }
 
 function downloadBlob(blob, filename) {
+  if (onIPhone()) return shareExport(blob, filename);
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = filename;
