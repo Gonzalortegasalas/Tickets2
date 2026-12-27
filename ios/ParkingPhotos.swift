@@ -4,7 +4,7 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 @objc(ParkingPhotos)
-final class ParkingPhotos: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate {
+final class ParkingPhotos: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate, UIAdaptivePresentationControllerDelegate {
     let identifier = "ParkingPhotos"
     let jsName = "ParkingPhotos"
     let pluginMethods: [CAPPluginMethod] = [
@@ -26,34 +26,45 @@ final class ParkingPhotos: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDe
                 return
             }
             self.pending = call
-            // PHPicker also works with denied or limited library access. With access,
-            // PHAsset supplies the original date even for screenshots without EXIF.
-            PHPhotoLibrary.requestAuthorization(for: .readWrite) { _ in
-                DispatchQueue.main.async {
-                    var config = PHPickerConfiguration(photoLibrary: .shared())
-                    config.filter = .images
-                    config.selectionLimit = 0
-                    config.preferredAssetRepresentationMode = .compatible
-                    let picker = PHPickerViewController(configuration: config)
-                    picker.delegate = self
-                    presenter.present(picker, animated: true)
-                }
-            }
+            var config = PHPickerConfiguration(photoLibrary: .shared())
+            config.filter = .images
+            config.selectionLimit = 0
+            config.preferredAssetRepresentationMode = .compatible
+            let picker = PHPickerViewController(configuration: config)
+            picker.delegate = self
+            picker.modalPresentationStyle = .pageSheet
+            picker.presentationController?.delegate = self
+            picker.view.accessibilityIdentifier = "parking-photo-picker"
+            presenter.present(picker, animated: true)
         }
     }
 
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        pending?.resolve(["items": []])
+        pending = nil
+    }
+
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
-        picker.dismiss(animated: true)
         guard let call = pending else { return }
         pending = nil
-        guard !results.isEmpty else {
-            call.resolve(["items": []])
-            return
+        picker.dismiss(animated: true) {
+            guard !results.isEmpty else {
+                call.resolve(["items": []])
+                return
+            }
+            self.importPhotos(results, call: call)
         }
+    }
+
+    private func importPhotos(_ results: [PHPickerResult], call: CAPPluginCall) {
         let batch = UUID().uuidString
         let directory = folder.appendingPathComponent(batch, isDirectory: true)
         Task {
             do {
+                // The picker itself needs no photo library permission. Only ask after selection,
+                // when the library date can fill in missing screenshot metadata.
+                let access = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+                let canReadDates = access == .authorized || access == .limited
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 let formatter = DateFormatter()
                 formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -67,7 +78,7 @@ final class ParkingPhotos: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDe
                     do {
                         let url = try await copyImage(provider, to: directory)
                         var item = ["name": name, "url": url.absoluteString]
-                        if let id = result.assetIdentifier,
+                        if canReadDates, let id = result.assetIdentifier,
                            let date = PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil).firstObject?.creationDate {
                             item["stamp"] = formatter.string(from: date)
                         }

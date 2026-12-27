@@ -6,19 +6,24 @@ final class TicketsSmokeTests: XCTestCase {
         app.launch()
         let parking = app.webViews.buttons["Elegir capturas de estacionamiento"]
         XCTAssertTrue(parking.waitForExistence(timeout: 30))
-        for _ in 0..<5 where !parking.isHittable { app.swipeUp() }
-        parking.tap()
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let permission = springboard.alerts.firstMatch
-        if permission.waitForExistence(timeout: 4) {
-            let deny = permission.buttons["Don’t Allow"]
-            if deny.exists { deny.tap() }
-            else if permission.buttons["Don't Allow"].exists { permission.buttons["Don't Allow"].tap() }
-            else { XCTFail("No se reconoció la solicitud de permiso de Fotos"); return }
+        for _ in 0..<6 {
+            if parking.isHittable && parking.frame.midY < app.frame.maxY - 90 { break }
+            app.webViews.firstMatch.swipeUp()
         }
-        let cancel = app.buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 15))
-        cancel.tap()
-        XCTAssertTrue(parking.waitForExistence(timeout: 5))
+        parking.tap()
+        let picker = app.descendants(matching: .any)["parking-photo-picker"].firstMatch
+        let close = app.buttons.matching(NSPredicate(format: "label IN %@", ["Cancel", "Close", "Cancelar", "Cerrar"])).firstMatch
+        guard picker.waitForExistence(timeout: 12) || close.waitForExistence(timeout: 8) else {
+            XCTFail("El selector de Fotos no apareció. " + app.debugDescription)
+            return
+        }
+        if close.exists { close.tap() }
+        else {
+            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12))
+            top.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        }
+        let ready = NSPredicate(format: "isEnabled == YES AND isHittable == YES")
+        expectation(for: ready, evaluatedWith: parking)
+        waitForExpectations(timeout: 12)
     }
 }
