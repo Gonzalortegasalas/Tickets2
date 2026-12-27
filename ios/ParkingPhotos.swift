@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 final class ParkingPhotos: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate {
     let identifier = "ParkingPhotos"
     let jsName = "ParkingPhotos"
-    let pluginMethods = [
+    let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "releaseBatch", returnType: CAPPluginReturnPromise)
     ]

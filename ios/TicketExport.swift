@@ -5,7 +5,7 @@ import UIKit
 final class TicketExport: CAPPlugin, CAPBridgedPlugin {
     let identifier = "TicketExport"
     let jsName = "TicketExport"
-    let pluginMethods = ["begin", "append", "share", "finish"].map {
+    let pluginMethods: [CAPPluginMethod] = ["begin", "append", "share", "finish"].map {
         CAPPluginMethod(name: $0, returnType: CAPPluginReturnPromise)
     }
     private let root = FileManager.default.temporaryDirectory.appendingPathComponent("TicketsExport", isDirectory: true)
