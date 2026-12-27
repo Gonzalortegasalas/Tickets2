@@ -1,0 +1,42 @@
+name: iPhone
+on:
+  pull_request:
+    paths: ['ios/**', 'public/**', 'test/**', '.github/workflows/iphone.yml']
+  push:
+    branches: [feat/iphone-testflight]
+    paths: ['ios/**', 'public/**', 'test/**', '.github/workflows/iphone.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test
+      - name: Select Xcode and iPhone
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          test -n "$xcode"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+          device=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; print(next(d["udid"] for runtime, devices in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")))')
+          echo "SIMULATOR=$device" >> "$GITHUB_ENV"
+      - name: Open the bundled app and test the parking picker
+        run: |
+          xcodebuild test -project ios/Tickets2.xcodeproj -scheme Tickets2 -destination "id=$SIMULATOR" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/TicketsBuild" TICKETS2_SMOKE_TEST=YES
+      - name: Verify the device archive before signing
+        run: |
+          archive="$RUNNER_TEMP/Tickets2.xcarchive"
+          xcodebuild archive -project ios/Tickets2.xcodeproj -scheme Tickets2 -configuration Release -destination 'generic/platform=iOS' -archivePath "$archive" CODE_SIGNING_ALLOWED=NO
+          app="$archive/Products/Applications/Tickets2.app"
+          test -x "$app/Tickets2"
+          test -s "$app/public/index.html"
+          test -s "$app/public/vendor/xlsx.full.min.js"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
