@@ -1,0 +1,374 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 60;
+	objects = {
+		000000000000000000000001 /* TicketsApp.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TicketsApp.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000002 /* ParkingPhotos.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "ParkingPhotos.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 /* TicketExport.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TicketExport.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 /* Assets.xcassets */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = "Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		000000000000000000000005 /* capacitor.config.json */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			path = "capacitor.config.json";
+			sourceTree = "<group>";
+		};
+		000000000000000000000006 /* Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Info.plist";
+			sourceTree = "<group>";
+		};
+		000000000000000000000007 /* prepare-web.sh */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.script.sh;
+			path = "prepare-web.sh";
+			sourceTree = "<group>";
+		};
+		000000000000000000000008 /* TicketsSmokeTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = "TicketsSmokeTests.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B /* Tickets2.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			path = "Tickets2.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		00000000000000000000000C /* Tickets2UITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			path = "Tickets2UITests.xctest";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		00000000000000000000000F /* capacitor-swift-pm */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ionic-team/capacitor-swift-pm.git";
+			requirement = { kind = exactVersion; version = 8.7.2; };
+		};
+		000000000000000000000010 /* Capacitor */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00000000000000000000000F /* capacitor-swift-pm */;
+			productName = Capacitor;
+		};
+		000000000000000000000011 /* Cordova */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00000000000000000000000F /* capacitor-swift-pm */;
+			productName = Cordova;
+		};
+		000000000000000000000015 /* TicketsApp.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000001 /* TicketsApp.swift */;
+		};
+		000000000000000000000016 /* ParkingPhotos.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000002 /* ParkingPhotos.swift */;
+		};
+		000000000000000000000017 /* TicketExport.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000003 /* TicketExport.swift */;
+		};
+		000000000000000000000019 /* Assets.xcassets */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000004 /* Assets.xcassets */;
+		};
+		00000000000000000000001A /* capacitor.config.json */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000005 /* capacitor.config.json */;
+		};
+		00000000000000000000001C /* TicketsSmokeTests.swift */ = {
+			isa = PBXBuildFile;
+			fileRef = 000000000000000000000008 /* TicketsSmokeTests.swift */;
+		};
+		00000000000000000000001D /* Capacitor */ = {
+			isa = PBXBuildFile;
+			productRef = 000000000000000000000010 /* Capacitor */;
+		};
+		00000000000000000000001E /* Cordova */ = {
+			isa = PBXBuildFile;
+			productRef = 000000000000000000000011 /* Cordova */;
+		};
+		000000000000000000000023 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			children = (
+				00000000000000000000000B /* Tickets2.app */,
+				00000000000000000000000C /* Tickets2UITests.xctest */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000022 /* Project */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001 /* TicketsApp.swift */,
+				000000000000000000000002 /* ParkingPhotos.swift */,
+				000000000000000000000003 /* TicketExport.swift */,
+				000000000000000000000004 /* Assets.xcassets */,
+				000000000000000000000005 /* capacitor.config.json */,
+				000000000000000000000006 /* Info.plist */,
+				000000000000000000000007 /* prepare-web.sh */,
+				000000000000000000000008 /* TicketsSmokeTests.swift */,
+				000000000000000000000023 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000028 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000015 /* TicketsApp.swift */,
+				000000000000000000000016 /* ParkingPhotos.swift */,
+				000000000000000000000017 /* TicketExport.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000029 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000001D /* Capacitor */,
+				00000000000000000000001E /* Cordova */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000002A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000019 /* Assets.xcassets */,
+				00000000000000000000001A /* capacitor.config.json */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000002B /* Bundle Tickets2 web app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ();
+			name = "Bundle Tickets2 web app";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "/bin/sh \"$SRCROOT/prepare-web.sh\"";
+		};
+		00000000000000000000002C /* Test sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000001C /* TicketsSmokeTests.swift */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000002D /* Test frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000033 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				TARGETED_DEVICE_FAMILY = "1";
+				ENABLE_USER_SCRIPT_SANDBOXING = "NO";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				ENABLE_TESTABILITY = "YES";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+			};
+			name = Debug;
+		};
+		000000000000000000000034 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				TARGETED_DEVICE_FAMILY = "1";
+				ENABLE_USER_SCRIPT_SANDBOXING = "NO";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				VALIDATE_PRODUCT = "YES";
+			};
+			name = Release;
+		};
+		000000000000000000000032 /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000033 /* Debug */,
+				000000000000000000000034 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000037 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gonzalortegasalas.tickets2";
+				MARKETING_VERSION = "1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				CODE_SIGN_STYLE = "Automatic";
+				INFOPLIST_FILE = "Info.plist";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Debug;
+		};
+		000000000000000000000038 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gonzalortegasalas.tickets2";
+				MARKETING_VERSION = "1.0";
+				CURRENT_PROJECT_VERSION = "1";
+				CODE_SIGN_STYLE = "Automatic";
+				INFOPLIST_FILE = "Info.plist";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Release;
+		};
+		000000000000000000000036 /* App configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000037 /* Debug */,
+				000000000000000000000038 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000003B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gonzalortegasalas.tickets2.uitests";
+				TEST_TARGET_NAME = "Tickets2";
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+			};
+			name = Debug;
+		};
+		00000000000000000000003C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.gonzalortegasalas.tickets2.uitests";
+				TEST_TARGET_NAME = "Tickets2";
+				CODE_SIGN_STYLE = "Automatic";
+				GENERATE_INFOPLIST_FILE = "YES";
+			};
+			name = Release;
+		};
+		00000000000000000000003A /* UI test configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000003B /* Debug */,
+				00000000000000000000003C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000003E /* App proxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000048 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000040;
+			remoteInfo = Tickets2;
+		};
+		00000000000000000000003F /* Depends on Tickets2 */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000040 /* Tickets2 */;
+			targetProxy = 00000000000000000000003E /* App proxy */;
+		};
+		000000000000000000000040 /* Tickets2 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000036 /* App configurations */;
+			buildPhases = (
+				000000000000000000000028 /* Sources */,
+				000000000000000000000029 /* Frameworks */,
+				00000000000000000000002A /* Resources */,
+				00000000000000000000002B /* Bundle Tickets2 web app */,
+			);
+			buildRules = ();
+			dependencies = (
+
+			);
+			name = Tickets2;
+			packageProductDependencies = (
+				000000000000000000000010 /* Capacitor */,
+				000000000000000000000011 /* Cordova */,
+			);
+			productName = Tickets2;
+			productReference = 00000000000000000000000B /* Tickets2.app */;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000000041 /* Tickets2UITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000003A /* UI test configurations */;
+			buildPhases = (
+				00000000000000000000002C /* Test sources */,
+				00000000000000000000002D /* Test frameworks */,
+			);
+			buildRules = ();
+			dependencies = (
+				00000000000000000000003F /* Depends on Tickets2 */,
+			);
+			name = Tickets2UITests;
+			packageProductDependencies = (
+
+			);
+			productName = Tickets2UITests;
+			productReference = 00000000000000000000000C /* Tickets2UITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		000000000000000000000048 /* Project object */ = {
+			isa = PBXProject;
+			attributes = { LastUpgradeCheck = 2600; TargetAttributes = { 000000000000000000000040 = { CreatedOnToolsVersion = 26.0; }; 000000000000000000000041 = { CreatedOnToolsVersion = 26.0; TestTargetID = 000000000000000000000040; }; }; };
+			buildConfigurationList = 000000000000000000000032 /* Project configurations */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (es, en, Base);
+			mainGroup = 000000000000000000000022 /* Project */;
+			packageReferences = (00000000000000000000000F /* capacitor-swift-pm */);
+			productRefGroup = 000000000000000000000023 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000040 /* Tickets2 */,
+				000000000000000000000041 /* Tickets2UITests */,
+			);
+		};
+	};
+	rootObject = 000000000000000000000048 /* Project object */;
+}
