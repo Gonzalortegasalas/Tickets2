@@ -126,6 +126,8 @@ code { display: inline-block; padding: 2px 5px; border-radius: 5px; background: 
   font-size: 13px;
 }
 .batch-item:last-child { border-bottom: 0; }
+#parking-list .batch-item { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); overflow-wrap: anywhere; }
+#parking-list .batch-item > span { text-align: right; }
 .batch-name {
   min-width: 0;
   overflow: hidden;

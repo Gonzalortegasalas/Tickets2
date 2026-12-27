@@ -76,6 +76,18 @@
           <p id="mileage-message" class="mileage-hint" role="status"></p>
         </form>
       </article>
+      <article class="panel flow-panel ticket-capture-panel" aria-labelledby="parking-title">
+        <div class="panel-head">
+          <h2 id="parking-title">Estacionamientos</h2>
+          <button id="parking-clear" class="icon-btn" type="button" aria-label="Quitar selección de estacionamientos" hidden>×</button>
+        </div>
+        <input id="parking-input" type="file" accept="image/*" multiple hidden>
+        <button id="parking-choose" class="secondary-btn" type="button">Elegir capturas de estacionamiento</button>
+        <p class="mileage-hint">Puedes elegir varias a la vez. Revisa la fecha y la hora de cada archivo antes de guardar.</p>
+        <div id="parking-list" class="batch-list" hidden></div>
+        <button id="parking-save" class="primary-btn mileage-btn" type="button" disabled>Analizar y guardar</button>
+        <p id="parking-message" class="mileage-hint" role="status"></p>
+      </article>
       <button id="manual-btn" class="secondary-btn" type="button">Registrar manualmente</button>
     </section>
 
@@ -100,6 +112,7 @@
             <option value="all">Todas</option>
             <option value="cash">Efectivo</option>
             <option value="millas">MILLAS</option>
+            <option value="estacionamientos">Estacionamientos</option>
             <option value="3139">3139</option>
             <option value="6679">6679</option>
             <option value="other">Otra tarjeta</option>

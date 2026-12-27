@@ -1,6 +1,7 @@
 import { exportWeeklyZip } from './exportZip.js';
 import { buildCodificacion, dateForFx, numberOrZero, roundMoney } from './exportHelpers.js';
 import { buildMileageInfo, calculateMileage } from './mileage.js';
+import { parkingPhotoDate } from './parkingMetadata.js';
 
 const categories = ['Alimentos', 'Supermercado', 'Restaurante', 'Transporte', 'Gasolina', 'Salud', 'Farmacia', 'Tecnologia', 'Electronica', 'Hogar', 'Ferreteria', 'Ropa', 'Otro'];
 const IMAGE_DB_NAME = 'tickets2-images';
@@ -17,6 +18,8 @@ let mileageRoundTrip = false;
 let mileageDateManual = false;
 let batchQueue = [];
 let batchRunning = false;
+let parkingQueue = [];
+let parkingBusy = false;
 let currentPair = null;
 let pairRunning = false;
 const customPaymentEditors = new Set();
@@ -30,6 +33,13 @@ const $ = (id) => document.getElementById(id);
 init();
 
 function init() {
+  $('parking-choose').addEventListener('click', () => $('parking-input').click());
+  $('parking-input').addEventListener('change', loadParkingPhotos);
+  $('parking-save').addEventListener('click', saveParkingPhotos);
+  $('parking-clear').addEventListener('click', () => {
+    parkingQueue = [];
+    renderParkingQueue('');
+  });
   $('mileage-clear').addEventListener('click', () => { if (!mileageBusy) resetMileageCapture(); });
   $('mileage-image').addEventListener('change', loadMileageImage);
   $('mileage-date').addEventListener('input', () => { mileageDateManual = true; });
@@ -223,17 +233,7 @@ async function processBatchQueue() {
     setStatus(`Analizando ${saved + failed + 1} de ${batchQueue.length}...`);
 
     try {
-      const response = await fetch('/api/scan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticketImage: item.image, voucherImage: null })
-      });
-      const data = await response.json();
-      if (!response.ok || !data.ok) {
-        throw new Error(data?.error?.message || 'No se pudo escanear este ticket.');
-      }
-
-      const info = await convertInfoToMxn(data.ticket);
+      const info = await convertInfoToMxn(await scanReceiptImage(item.image));
       const ticket = buildTicket(info);
       await storeTicketImages(ticket.id, { ticketImage: item.image, voucherImage: null });
       tickets.unshift(ticket);
@@ -256,6 +256,101 @@ async function processBatchQueue() {
   updateTicketActionButton();
   $('scan-result').innerHTML = `<div class="alert ${failed ? 'error' : 'ok'}">Lote terminado: ${saved} guardados, ${failed} con error.</div>`;
   setStatus(`Lote terminado: ${saved} guardados, ${failed} con error`, Boolean(failed));
+}
+
+async function scanReceiptImage(image) {
+  const response = await fetch('/api/scan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ticketImage: image, voucherImage: null })
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok || !data.ticket) {
+    throw new Error(data?.error?.message || 'No se pudo leer el ticket.');
+  }
+  return data.ticket;
+}
+
+async function loadParkingPhotos(event) {
+  const files = Array.from(event.target.files || []);
+  if (parkingBusy || !files.length) return;
+  event.target.value = '';
+  parkingBusy = true;
+  parkingQueue = [];
+  renderParkingQueue('Leyendo las fechas de las imágenes…');
+  try {
+    for (const file of files) {
+      const item = { file, name: file.name, status: 'Pendiente' };
+      try {
+        item.date = await parkingPhotoDate(file);
+      } catch (error) {
+        item.status = error.message || 'No se pudo leer la fecha.';
+      }
+      parkingQueue.push(item);
+    }
+    parkingQueue.sort((a, b) => (b.date?.stamp || '').localeCompare(a.date?.stamp || '') || a.name.localeCompare(b.name));
+  } finally {
+    parkingBusy = false;
+    renderParkingQueue('');
+  }
+}
+
+function renderParkingQueue(message) {
+  const list = $('parking-list');
+  list.hidden = !parkingQueue.length;
+  list.innerHTML = parkingQueue.map(item => {
+    const date = item.date;
+    const detail = date ? `${isoToDisplayDate(date.stamp.slice(0, 10))} · ${date.stamp.slice(11)} · ${date.source}` : '';
+    return `<div class="batch-item"><div><strong>${escapeHtml(item.name)}</strong>
+      <div class="mileage-hint">${escapeHtml(detail)}</div></div><span>${escapeHtml(item.status)}</span></div>`;
+  }).join('');
+  $('parking-choose').disabled = parkingBusy;
+  $('parking-input').disabled = parkingBusy;
+  $('parking-clear').hidden = !parkingQueue.length;
+  $('parking-clear').disabled = parkingBusy;
+  $('parking-save').disabled = parkingBusy || !parkingQueue.some(item => item.date && item.file);
+  $('parking-message').textContent = message;
+}
+
+async function saveParkingPhotos() {
+  if (parkingBusy) return;
+  parkingBusy = true;
+  try {
+    for (const item of parkingQueue) {
+      if (!item.date || !item.file) continue;
+      item.status = 'Analizando…';
+      renderParkingQueue('Guardando estacionamientos…');
+      try {
+        const image = await compressImage(item.file, 1800, 0.82);
+        const scanned = await scanReceiptImage(image);
+        const { stamp, source } = item.date;
+        const info = await convertInfoToMxn({
+          ...scanned, tipo: 'estacionamiento', categoria: 'Estacionamientos',
+          fecha: isoToDisplayDate(stamp.slice(0, 10)), hora: stamp.slice(11), fuente_fecha: source
+        });
+        const ticket = buildTicket(info);
+        await storeTicketImages(ticket.id, { ticketImage: image });
+        tickets.unshift(ticket);
+        try {
+          saveLocalTickets();
+        } catch (error) {
+          tickets = tickets.filter(record => record.id !== ticket.id);
+          await deleteTicketImages(ticket.id);
+          throw error;
+        }
+        item.file = null;
+        item.status = 'Guardado';
+        await saveToCloud({ upserts: [ticket] });
+      } catch (error) {
+        item.status = error.message || 'No se pudo guardar. Intenta de nuevo.';
+      }
+    }
+  } finally {
+    parkingBusy = false;
+    const saved = parkingQueue.filter(item => !item.file).length;
+    renderParkingQueue(`${saved} de ${parkingQueue.length} guardados.`);
+    renderAll();
+  }
 }
 
 function renderBatchQueue() {
@@ -517,6 +612,7 @@ function renderTickets() {
             <h3 class="ticket-title">${escapeHtml(info.tienda || 'Comercio')}</h3>
             <p class="ticket-meta">${escapeHtml(info.categoria || 'Otro')} · ${escapeHtml(info.fecha || 'Sin fecha')} ${info.tarjeta ? `· ${escapeHtml(info.tarjeta)}` : ''}</p>
             ${conversionMeta ? `<p class="ticket-meta">${escapeHtml(conversionMeta)}</p>` : ''}
+            ${info.tipo === 'estacionamiento' ? `<p class="ticket-meta">${escapeHtml(info.hora)} · ${escapeHtml(info.fuente_fecha)}</p>` : ''}
           </div>
           <div class="ticket-total">${formatCurrency(info.total)}</div>
         </div>
@@ -591,6 +687,7 @@ function getVisibleTickets() {
 
 function matchesAccountFilter(ticket) {
   if (ticketView.account === 'all') return true;
+  if (ticketView.account === 'estacionamientos') return ticket.info?.tipo === 'estacionamiento';
   const account = ticketAccountGroup(ticket);
   return account === ticketView.account;
 }
@@ -618,6 +715,9 @@ function compareTicketsForView(a, b) {
 
 function ticketDateValue(ticket) {
   const parsed = parseTicketDate(ticket.info?.fecha);
+  if (parsed && ticket.info.tipo === 'estacionamiento' && /^\d{2}:\d{2}:\d{2}$/.test(ticket.info.hora)) {
+    parsed.setHours(...ticket.info.hora.split(':').map(Number));
+  }
   if (parsed) return parsed.getTime();
   const saved = new Date(ticket.savedAt || ticket.updatedAt || 0).getTime();
   return Number.isFinite(saved) ? saved : 0;
@@ -1128,11 +1228,19 @@ function switchView(view) {
   renderAll();
 }
 
+function ticketsForExport() {
+  const parking = tickets.filter(ticket => ticket.info.tipo === 'estacionamiento')
+    .sort((a, b) => ticketDateValue(b) - ticketDateValue(a));
+  let next = 0;
+  return tickets.map(ticket => ticket.info.tipo === 'estacionamiento' ? parking[next++] : ticket);
+}
+
 function exportCsv() {
   if (!tickets.length) return;
+  const includeParkingTime = tickets.some(ticket => ticket.info.tipo === 'estacionamiento');
   const rows = [
-    ['Colaborador', 'Fecha', 'Tienda', 'Categoria', 'Total MXN', 'Moneda', 'Tarjeta', 'Codificacion', 'Total ticket', 'Total comprobante', 'Propina', 'Fuente total', 'Notas', 'Kilometros', 'Millas', 'Tarifa MXN por milla', 'Tipo de trayecto', 'Factor recorrido', 'Direccion del destino'],
-    ...tickets.map((ticket) => [
+    ['Colaborador', 'Fecha', 'Tienda', 'Categoria', 'Total MXN', 'Moneda', 'Tarjeta', 'Codificacion', 'Total ticket', 'Total comprobante', 'Propina', 'Fuente total', 'Notas', 'Kilometros', 'Millas', 'Tarifa MXN por milla', 'Tipo de trayecto', 'Factor recorrido', 'Direccion del destino', ...(includeParkingTime ? ['Hora'] : [])],
+    ...ticketsForExport().map((ticket) => [
       'GOS',
       ticket.info.fecha || '',
       ticket.info.tienda || '',
@@ -1151,7 +1259,8 @@ function exportCsv() {
       ticket.info.tarifa_milla || '',
       ticket.info.tipo === 'millas' ? (ticket.info.ida_vuelta === true ? 'Ida y vuelta' : 'Solo ida') : '',
       ticket.info.tipo === 'millas' ? (ticket.info.ida_vuelta === true ? 2 : 1) : '',
-      ticket.info.tipo === 'millas' ? ticket.info.direccion_destino || '' : ''
+      ticket.info.tipo === 'millas' ? ticket.info.direccion_destino || '' : '',
+      ...(includeParkingTime ? [ticket.info.hora || ''] : [])
     ])
   ];
   downloadBlob(toCsv(rows), 'tickets.csv', 'text/csv;charset=utf-8');
@@ -1165,7 +1274,7 @@ async function exportZip() {
   setStatus('Generando ZIP semanal...');
 
   try {
-    const { warnings } = await exportWeeklyZip(tickets, getTicketImages);
+    const { warnings } = await exportWeeklyZip(ticketsForExport(), getTicketImages);
     if (warnings.length) alert(warnings.join('\n'));
     setStatus(warnings.length ? 'ZIP generado; faltan fotos de trayectos' : 'ZIP generado', Boolean(warnings.length));
   } catch (error) {
