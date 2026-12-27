@@ -28,9 +28,6 @@ jobs:
           xcodebuild -version
           device=$(xcrun simctl list devices available -j | python3 -c 'import sys,json; print(next(d["udid"] for runtime, devices in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")))')
           echo "SIMULATOR=$device" >> "$GITHUB_ENV"
-      - name: Open the bundled app and test the parking picker
-        run: |
-          xcodebuild test -project ios/Tickets2.xcodeproj -scheme Tickets2 -destination "id=$SIMULATOR" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/TicketsBuild" TICKETS2_SMOKE_TEST=YES
       - name: Verify the device archive before signing
         run: |
           archive="$RUNNER_TEMP/Tickets2.xcarchive"
@@ -40,3 +37,14 @@ jobs:
           test -s "$app/public/index.html"
           test -s "$app/public/vendor/xlsx.full.min.js"
           /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist"
+          ditto -c -k --keepParent "$archive" "$RUNNER_TEMP/Tickets2.xcarchive.zip"
+      - name: Keep the unsigned iPhone archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tickets2-iPhone-unsigned
+          path: ${{ runner.temp }}/Tickets2.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Open the bundled app and test the parking picker
+        run: |
+          xcodebuild test -project ios/Tickets2.xcodeproj -scheme Tickets2 -destination "id=$SIMULATOR" -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/TicketsBuild" TICKETS2_SMOKE_TEST=YES
