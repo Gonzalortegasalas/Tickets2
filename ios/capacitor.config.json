@@ -1,0 +1,10 @@
+{
+  "appId": "com.gonzalortegasalas.tickets2",
+  "appName": "Tickets2",
+  "webDir": "public",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  },
+  "packageClassList": []
+}
